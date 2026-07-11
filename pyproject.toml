@@ -20,7 +20,7 @@ classifiers = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/TU_USUARIO/localtokens"
+Homepage = "https://github.com/PRojas01/localtokens"
 
 [project.scripts]
 localtokens = "localtokens.servidor:main"
