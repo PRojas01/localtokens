@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "localtokens"
-version = "1.1.0"
+version = "1.2.0"
 description = "MCP server that turns your machine or LAN of ollama nodes into a local token generator for coding agents (Claude Code, opencode, codex)"
 readme = "README.md"
 license = { text = "MIT" }

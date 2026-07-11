@@ -56,10 +56,26 @@ codex mcp add localtokens -- localtokens
 # "mcp": { "localtokens": { "type": "local", "command": ["localtokens"] } }
 ```
 
-Single machine? Done — it uses `http://localhost:11434`. Have more
-computers? Copy `config.example.json` to `~/.config/localtokens/config.json`
-and list every node (**first entry = the machine you work on**; it is
-deliberately deprioritised). On each remote node, run ollama reachable
+Then let it configure itself:
+
+```bash
+localtokens init            # detects CPU/RAM/GPU, scans your LAN for
+                            # ollama nodes, recommends models for your
+                            # hardware and writes the config
+localtokens init --solo-mostrar     # report only, write nothing
+localtokens init --sin-escanear     # skip the LAN scan (localhost only)
+localtokens init --rango 10.0.0.0/24  # scan a specific subnet
+```
+
+`init` detects your local CPU, RAM and GPU (nvidia-smi/rocm-smi), probes
+your subnet for ollama nodes (TCP port 11434, two passes), inventories
+which models each node serves, and recommends models your hardware can
+actually run — a 24 GB GPU gets `qwen2.5-coder:32b`, a 2013 CPU-only box
+gets `qwen2.5-coder:1.5b`. Existing config is backed up before writing.
+
+Prefer manual setup? Copy `config.example.json` to
+`~/.config/localtokens/config.json` and list every node (**first entry =
+the machine you work on**; it is deliberately deprioritised). On each remote node, run ollama reachable
 from the LAN: `OLLAMA_HOST=0.0.0.0:11434 ollama serve`.
 
 An optional agent skill that teaches *when* to delegate ships in

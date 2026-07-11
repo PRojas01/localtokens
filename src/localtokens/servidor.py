@@ -22,7 +22,7 @@ from pathlib import Path
 
 from .nucleo import OllamaError, Red
 
-VERSION = "1.1"
+VERSION = "1.2"
 
 # Barandilla contra descuidos (no es una sandbox): directorios sensibles
 # por segmento exacto y nombres de archivo por patrón.
@@ -317,6 +317,16 @@ def atender(localtokens, mensaje):
 
 
 def main():
+    if len(sys.argv) > 1 and sys.argv[1] == "init":
+        from .recursos import inicializar
+        args = sys.argv[2:]
+        rango = args[args.index("--rango") + 1] if "--rango" in args else None
+        _, informe = inicializar(
+            escanear="--sin-escanear" not in args,
+            rango=rango,
+            escribir="--solo-mostrar" not in args)
+        print(informe)
+        return
     localtokens = LocalTokens()
     if localtokens.cfg.get("precalentar", True):
         localtokens.precalentar()

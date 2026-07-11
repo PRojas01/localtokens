@@ -191,5 +191,56 @@ class TestLocalTokens(unittest.TestCase):
         self.assertIn("error", r)
 
 
+class TestRecursos(unittest.TestCase):
+    def test_recomendacion_por_gpu(self):
+        from localtokens.recursos import recomendar
+        gpu24 = {"vram_gb": 24.0, "ram_gb": 64.0, "gpu": "RTX 4090",
+                 "cpu_nucleos": 16}
+        codigo, texto, _ = recomendar(gpu24, [])
+        self.assertEqual(codigo, "qwen2.5-coder:32b")
+        gpu8 = {"vram_gb": 8.0, "ram_gb": 32.0, "gpu": "RTX 3070",
+                "cpu_nucleos": 8}
+        codigo, _, _ = recomendar(gpu8, [])
+        self.assertEqual(codigo, "qwen2.5-coder:7b")
+
+    def test_recomendacion_cpu_modesto(self):
+        from localtokens.recursos import recomendar
+        viejo = {"vram_gb": 0.0, "ram_gb": 4.0, "gpu": None,
+                 "cpu_nucleos": 4}
+        codigo, texto, _ = recomendar(viejo, [])
+        self.assertEqual(codigo, "qwen2.5-coder:1.5b")
+        self.assertEqual(texto, "llama3.2:1b")
+
+    def test_recomendacion_prefiere_lo_presente_en_remotos(self):
+        from localtokens.recursos import recomendar
+        local = {"vram_gb": 0.0, "ram_gb": 30.0, "gpu": None,
+                 "cpu_nucleos": 8}
+        remotos = [{"url": "http://w1:11434",
+                    "modelos": ["qwen2.5-coder:7b", "llama3.2:3b"]},
+                   {"url": "http://w2:11434",
+                    "modelos": ["deepseek-coder-v2:16b", "llama3.1:8b"]}]
+        codigo, texto, _ = recomendar(local, remotos)
+        self.assertEqual(codigo, "qwen2.5-coder:7b")
+        self.assertEqual(texto, "llama3.1:8b")
+
+    def test_deteccion_local_no_lanza(self):
+        from localtokens.recursos import detectar_local
+        info = detectar_local()
+        self.assertGreaterEqual(info["cpu_nucleos"], 1)
+        self.assertGreaterEqual(info["ram_gb"], 0)
+
+    def test_inicializar_escribe_config(self):
+        from localtokens.recursos import inicializar
+        with tempfile.TemporaryDirectory() as d:
+            destino = Path(d) / "config.json"
+            config, informe = inicializar(escanear=False, escribir=True,
+                                          destino=destino)
+            self.assertTrue(destino.exists())
+            leida = json.loads(destino.read_text())
+            self.assertIn("modelo_codigo", leida)
+            self.assertIn("http://localhost:11434", leida["nodos"])
+            self.assertIn("recomendación", informe)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
