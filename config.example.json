@@ -1,0 +1,16 @@
+{
+  "nodos": [
+    "http://localhost:11434",
+    "http://192.168.1.101:11434",
+    "http://192.168.1.102:11434"
+  ],
+  "modelo_codigo": "qwen2.5-coder:7b",
+  "modelo_texto": "llama3.2:3b",
+  "alias_modelos": {},
+  "timeout": 240,
+  "max_por_archivo": 24000,
+  "max_archivos": 12,
+  "max_respuesta": 20000,
+  "registro": "~/.local/state/cantera/ahorro.jsonl",
+  "precalentar": true
+}

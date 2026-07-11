@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cantera-mcp"
+version = "1.1.0"
+description = "MCP server that turns your machine or LAN of ollama nodes into a local token generator for coding agents (Claude Code, opencode, codex)"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.9"
+authors = [{ name = "Pedro & Claude (ECO project)" }]
+keywords = ["mcp", "ollama", "claude-code", "local-llm", "token-saving",
+            "cluster"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Topic :: Software Development :: Libraries",
+]
+
+[project.urls]
+Homepage = "https://github.com/TU_USUARIO/cantera-mcp"
+
+[project.scripts]
+cantera-mcp = "cantera.servidor:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
