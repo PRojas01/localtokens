@@ -6,9 +6,13 @@ build/
 venv/
 cantera.json
 *.jsonl
-.devcontrol/sessions/
-.devcontrol/memory/
-.devcontrol/storage/
-.devcontrol/reports/
-.devcontrol/deleted-attempts/
-.devcontrol/injected/
+
+# Gobernanza local SP-DevControl (del mantenedor, no del producto)
+.devcontrol/
+CLAUDE.md
+.cursorrules
+.windsurfrules
+docs/06-security-rules.md
+docs/07-agent-rules.md
+docs/08-change-log.md
+docs/09-risk-register.md

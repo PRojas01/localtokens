@@ -1,3 +1,0 @@
-# Risk Register
-
-- pendiente
