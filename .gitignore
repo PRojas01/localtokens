@@ -6,3 +6,9 @@ build/
 venv/
 cantera.json
 *.jsonl
+.devcontrol/sessions/
+.devcontrol/memory/
+.devcontrol/storage/
+.devcontrol/reports/
+.devcontrol/deleted-attempts/
+.devcontrol/injected/

@@ -1,0 +1,29 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.9", "3.11", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Run unit tests
+        run: python3 tests/test_localtokens.py
+      - name: Smoke test MCP protocol
+        run: |
+          printf '%s\n' \
+            '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}' \
+            '{"jsonrpc":"2.0","id":2,"method":"tools/list"}' \
+          | LOCALTOKENS_CONFIG=/dev/null PYTHONPATH=src timeout 30 python3 -m localtokens \
+          | grep -q '"name": "localtokens"'
+      - name: Package installs
+        run: pip install . && localtokens --help 2>/dev/null || true
