@@ -1,4 +1,4 @@
-"""Pruebas de Cantera: sin red ni stdio reales. `python3 -m unittest`."""
+"""Pruebas de LocalTokens: sin red ni stdio reales. `python3 -m unittest`."""
 import json
 import os
 import sys
@@ -8,8 +8,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
-from cantera.nucleo import OllamaError, Red  # noqa: E402
-from cantera.servidor import PREDETERMINADA, Cantera, atender  # noqa: E402
+from localtokens.nucleo import OllamaError, Red  # noqa: E402
+from localtokens.servidor import PREDETERMINADA, LocalTokens, atender  # noqa: E402
 
 
 class NodoFalso:
@@ -105,18 +105,18 @@ class RedFalsaTareas:
         return [("http://w1", ["m"]), ("http://caido", [])]
 
 
-class TestCantera(unittest.TestCase):
-    def _cantera(self):
+class TestLocalTokens(unittest.TestCase):
+    def _localtokens(self):
         registro = tempfile.NamedTemporaryFile(suffix=".jsonl", delete=False)
         registro.close()
         os.unlink(registro.name)
         self.addCleanup(lambda: os.path.exists(registro.name)
                         and os.unlink(registro.name))
-        return Cantera(config=dict(PREDETERMINADA), red=RedFalsaTareas(),
+        return LocalTokens(config=dict(PREDETERMINADA), red=RedFalsaTareas(),
                        registro=registro.name)
 
     def test_procesar_lee_archivos_y_anota_ahorro(self):
-        c = self._cantera()
+        c = self._localtokens()
         with tempfile.NamedTemporaryFile(mode="w", suffix=".py",
                                          delete=False) as f:
             f.write("def suma(a, b):\n    return a + b\n")
@@ -132,14 +132,14 @@ class TestCantera(unittest.TestCase):
         self.assertGreater(anotado["tokens_generacion"], 0)
 
     def test_rutas_prohibidas(self):
-        c = self._cantera()
+        c = self._localtokens()
         for ruta in ("~/.ssh/config", "/etc/shadow", "~/p/.env",
                      "~/x/api_key.txt", "~/certs/server.key"):
             with self.assertRaises(ValueError, msg=ruta):
                 c.procesar("lee", archivos=[ruta])
 
     def test_rutas_legitimas_no_bloqueadas(self):
-        c = self._cantera()
+        c = self._localtokens()
         with tempfile.TemporaryDirectory(suffix=".envs") as d:
             ruta = Path(d) / "informe_secretaria.py"
             ruta.write_text("x = 1\n")
@@ -147,14 +147,14 @@ class TestCantera(unittest.TestCase):
         self.assertIn("hecho con", salida)
 
     def test_lote_una_sola_llamada_paralela(self):
-        c = self._cantera()
+        c = self._localtokens()
         salida = c.lote(["a", "b", "c"])
         self.assertEqual(len(c.red.lotes), 1)
         self.assertEqual(len(c.red.lotes[0][1]), 3)
         self.assertIn("3 tareas en paralelo", salida)
 
     def test_respuesta_acotada(self):
-        c = self._cantera()
+        c = self._localtokens()
         c.red.paralelo = lambda m, ps, temperature=0.7: ["x" * 30_000
                                                          for _ in ps]
         salida = c.lote(["a", "b"])
@@ -162,10 +162,10 @@ class TestCantera(unittest.TestCase):
         self.assertIn("acotado", salida)
 
     def test_protocolo_mcp(self):
-        c = self._cantera()
+        c = self._localtokens()
         r = atender(c, {"jsonrpc": "2.0", "id": 1, "method": "initialize",
                         "params": {"protocolVersion": "2025-03-26"}})
-        self.assertEqual(r["result"]["serverInfo"]["name"], "cantera")
+        self.assertEqual(r["result"]["serverInfo"]["name"], "localtokens")
         self.assertEqual(r["result"]["protocolVersion"], "2025-03-26")
         self.assertIsNone(atender(c, {"jsonrpc": "2.0",
                                       "method": "notifications/initialized"}))
@@ -179,7 +179,7 @@ class TestCantera(unittest.TestCase):
         self.assertIn("nodos_vivos", r["result"]["content"][0]["text"])
 
     def test_protocolo_errores_sin_tumbar(self):
-        c = self._cantera()
+        c = self._localtokens()
         r = atender(c, {"jsonrpc": "2.0", "id": 4, "method": "tools/call",
                         "params": {"name": "_leer",
                                    "arguments": {"ruta": "/etc/passwd"}}})

@@ -11,6 +11,6 @@
   "max_por_archivo": 24000,
   "max_archivos": 12,
   "max_respuesta": 20000,
-  "registro": "~/.local/state/cantera/ahorro.jsonl",
+  "registro": "~/.local/state/localtokens/ahorro.jsonl",
   "precalentar": true
 }

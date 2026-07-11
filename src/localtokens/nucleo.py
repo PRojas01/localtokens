@@ -1,4 +1,4 @@
-"""Núcleo de Cantera: cliente ollama y pool de nodos, solo stdlib.
+"""Núcleo de LocalTokens: cliente ollama y pool de nodos, solo stdlib.
 
 Un nodo = un servidor ollama (la propia máquina o cualquier equipo de la
 red local). El pool enruta cada tarea a un nodo vivo que tenga el modelo,

@@ -1,15 +1,15 @@
-"""Cantera: servidor MCP que convierte tu máquina (o tu red local de
+"""LocalTokens: servidor MCP que convierte tu máquina (o tu red local de
 equipos con ollama) en un generador de tokens locales para agentes de
 código como Claude Code, opencode o codex.
 
 El agente cloud delega TAREAS DE PROCESAMIENTO acotadas — no prompts a
-modelos concretos: la Cantera decide modelo, nodo y reparto. Las dos
+modelos concretos: LocalTokens decide modelo, nodo y reparto. Las dos
 palancas de ahorro: los archivos se leen aquí (nunca pasan por el
 contexto del agente) y la generación de volumen la hacen los nodos
 locales.
 
 Configuración (JSON), primera que exista:
-  $CANTERA_CONFIG · ~/.config/cantera/config.json · ./cantera.json
+  $LOCALTOKENS_CONFIG · ~/.config/localtokens/config.json · ./localtokens.json
 Sin configuración funciona igual: un solo nodo en localhost:11434.
 """
 import json
@@ -41,15 +41,15 @@ PREDETERMINADA = {
     "max_por_archivo": 24_000,
     "max_archivos": 12,
     "max_respuesta": 20_000,
-    "registro": "~/.local/state/cantera/ahorro.jsonl",
+    "registro": "~/.local/state/localtokens/ahorro.jsonl",
     "precalentar": True,
 }
 
 
 def cargar_config():
-    rutas = [os.environ.get("CANTERA_CONFIG"),
-             Path.home() / ".config" / "cantera" / "config.json",
-             Path("cantera.json")]
+    rutas = [os.environ.get("LOCALTOKENS_CONFIG"),
+             Path.home() / ".config" / "localtokens" / "config.json",
+             Path("localtokens.json")]
     cfg = dict(PREDETERMINADA)
     for ruta in rutas:
         if ruta and Path(ruta).expanduser().is_file():
@@ -58,7 +58,7 @@ def cargar_config():
     return cfg
 
 
-class Cantera:
+class LocalTokens:
     """Las tareas. Separada del stdio para poder probarla sin él."""
 
     def __init__(self, config=None, red=None, registro=None):
@@ -126,7 +126,7 @@ class Cantera:
 
     @staticmethod
     def _pie(lectura, generacion, extra=""):
-        return (f"\n\n[cantera: ~{lectura} tok de lectura evitada, "
+        return (f"\n\n[localtokens: ~{lectura} tok de lectura evitada, "
                 f"~{generacion} tok generados localmente{extra}]")
 
     # --- las tareas ---
@@ -276,7 +276,7 @@ HERRAMIENTAS = [
 ]
 
 
-def atender(cantera, mensaje):
+def atender(localtokens, mensaje):
     """Un mensaje JSON-RPC → respuesta (o None para notificaciones)."""
     metodo, mid = mensaje.get("method"), mensaje.get("id")
     if metodo and metodo.startswith("notifications/"):
@@ -288,7 +288,7 @@ def atender(cantera, mensaje):
                 "protocolVersion": mensaje.get("params", {}).get(
                     "protocolVersion", "2024-11-05"),
                 "capabilities": {"tools": {}},
-                "serverInfo": {"name": "cantera", "version": VERSION}}
+                "serverInfo": {"name": "localtokens", "version": VERSION}}
         elif metodo == "ping":
             respuesta["result"] = {}
         elif metodo == "tools/list":
@@ -296,7 +296,7 @@ def atender(cantera, mensaje):
         elif metodo == "tools/call":
             params = mensaje.get("params", {})
             nombre = params.get("name", "")
-            fn = getattr(cantera, nombre, None)
+            fn = getattr(localtokens, nombre, None)
             if nombre.startswith("_") or not callable(fn):
                 raise ValueError(f"herramienta desconocida: {nombre}")
             texto = fn(**(params.get("arguments") or {}))
@@ -317,9 +317,9 @@ def atender(cantera, mensaje):
 
 
 def main():
-    cantera = Cantera()
-    if cantera.cfg.get("precalentar", True):
-        cantera.precalentar()
+    localtokens = LocalTokens()
+    if localtokens.cfg.get("precalentar", True):
+        localtokens.precalentar()
     for linea in sys.stdin:
         linea = linea.strip()
         if not linea:
@@ -328,7 +328,7 @@ def main():
             mensaje = json.loads(linea)
         except json.JSONDecodeError:
             continue
-        respuesta = atender(cantera, mensaje)
+        respuesta = atender(localtokens, mensaje)
         if respuesta is not None:
             sys.stdout.write(json.dumps(respuesta, ensure_ascii=False) + "\n")
             sys.stdout.flush()
